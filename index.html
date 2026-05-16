@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LP Impermanent Loss Calculator</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+  <div class="bg-grid"></div>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">LP</div>
+      <div>
+        <strong>IL Calculator</strong>
+        <span>DeFi Liquidity Pool Analytics</span>
+      </div>
+    </div>
+    <a class="github" href="https://github.com/moonzyr17/lp-impermanent-loss-calculator" target="_blank">GitHub →</a>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div>
+        <p class="eyebrow">AMM · DeFi · Liquidity Provider</p>
+        <h1>Hitung Impermanent Loss sebelum masuk LP.</h1>
+        <p class="subtext">Simulasikan nilai HODL vs LP, break-even fee, net profit/loss, dan risiko perubahan harga token dalam liquidity pool 50/50.</p>
+      </div>
+      <div class="formula-card">
+        <span>Formula</span>
+        <code>IL = 2√r / (1 + r) − 1</code>
+        <p>r = price ratio token relatif terhadap harga awal.</p>
+      </div>
+    </section>
+
+    <section class="layout">
+      <form class="panel inputs" id="calcForm">
+        <div class="section-title">
+          <h2>Input Posisi LP</h2>
+          <button type="button" id="presetBtn">Load Example</button>
+        </div>
+
+        <div class="grid2">
+          <label>
+            <span>Token A</span>
+            <input id="tokenA" value="ETH" placeholder="ETH" />
+          </label>
+          <label>
+            <span>Token B</span>
+            <input id="tokenB" value="USDC" placeholder="USDC" />
+          </label>
+        </div>
+
+        <div class="grid2">
+          <label>
+            <span>Harga Awal Token A ($)</span>
+            <input id="initialA" type="number" min="0" step="0.0001" value="3000" />
+          </label>
+          <label>
+            <span>Harga Sekarang Token A ($)</span>
+            <input id="currentA" type="number" min="0" step="0.0001" value="4200" />
+          </label>
+        </div>
+
+        <div class="grid2">
+          <label>
+            <span>Harga Awal Token B ($)</span>
+            <input id="initialB" type="number" min="0" step="0.0001" value="1" />
+          </label>
+          <label>
+            <span>Harga Sekarang Token B ($)</span>
+            <input id="currentB" type="number" min="0" step="0.0001" value="1" />
+          </label>
+        </div>
+
+        <div class="grid2">
+          <label>
+            <span>Modal Awal ($)</span>
+            <input id="initialCapital" type="number" min="0" step="0.01" value="10000" />
+          </label>
+          <label>
+            <span>Fee Earned ($)</span>
+            <input id="fees" type="number" min="0" step="0.01" value="180" />
+          </label>
+        </div>
+
+        <div class="advanced">
+          <button type="button" class="accordion" id="advancedToggle">Advanced Simulation</button>
+          <div class="advanced-body" id="advancedBody">
+            <div class="grid2">
+              <label>
+                <span>Range Simulasi Min (%)</span>
+                <input id="rangeMin" type="number" step="1" value="-80" />
+              </label>
+              <label>
+                <span>Range Simulasi Max (%)</span>
+                <input id="rangeMax" type="number" step="1" value="300" />
+              </label>
+            </div>
+          </div>
+        </div>
+      </form>
+
+      <section class="panel results">
+        <div class="section-title">
+          <h2>Hasil Analisis</h2>
+          <span id="riskBadge" class="badge">-</span>
+        </div>
+
+        <div class="metrics">
+          <div class="metric">
+            <span>Impermanent Loss</span>
+            <strong id="ilValue">-</strong>
+            <small id="ilDollar">-</small>
+          </div>
+          <div class="metric">
+            <span>HODL Value</span>
+            <strong id="hodlValue">-</strong>
+            <small>Jika token disimpan biasa</small>
+          </div>
+          <div class="metric">
+            <span>LP Value</span>
+            <strong id="lpValue">-</strong>
+            <small>Sebelum fee earned</small>
+          </div>
+          <div class="metric highlight">
+            <span>Net LP Value</span>
+            <strong id="netValue">-</strong>
+            <small id="netPnl">-</small>
+          </div>
+        </div>
+
+        <div class="insight" id="insightBox">Masukkan data untuk melihat insight.</div>
+      </section>
+    </section>
+
+    <section class="charts">
+      <div class="panel chart-panel">
+        <div class="section-title"><h2>HODL vs LP</h2><span>current scenario</span></div>
+        <canvas id="comparisonChart"></canvas>
+      </div>
+      <div class="panel chart-panel">
+        <div class="section-title"><h2>IL Curve</h2><span>price movement simulation</span></div>
+        <canvas id="curveChart"></canvas>
+      </div>
+    </section>
+
+    <section class="panel explainer">
+      <h2>Apa itu Impermanent Loss?</h2>
+      <p>Impermanent Loss adalah selisih nilai antara menyediakan likuiditas di pool AMM 50/50 dibandingkan hanya menyimpan token biasa. Loss ini muncul saat harga relatif token berubah. Fee trading bisa menutup kerugian ini jika cukup besar.</p>
+      <div class="tips">
+        <div><strong>Break-even fee</strong><span>Minimal fee yang perlu didapat agar LP tidak kalah dari HODL.</span></div>
+        <div><strong>Stable pair</strong><span>Biasanya IL lebih kecil karena harga token bergerak mirip.</span></div>
+        <div><strong>Volatile pair</strong><span>IL bisa besar, tapi fee juga bisa tinggi saat volume ramai.</span></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="assets/app.js"></script>
+</body>
+</html>
